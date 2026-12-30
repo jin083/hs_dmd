@@ -1,0 +1,22 @@
+#!/usr/bin/expect -f
+set timeout 10
+log_user 1
+
+spawn /opt/Xilinx/install/Xilinx_ISE_DS_Lin_14.7_1015_1/bin/lin64/batchxsetup --batch /tmp/install_config.txt
+
+# Send Enter repeatedly to skip through EULA
+set count 0
+while {$count < 200} {
+    expect {
+        "Press Enter key to continue" { send "\r"; incr count }
+        "Do you accept" { send "Y\r"; incr count }
+        "Continue?" { send "Y\r"; incr count }
+        "Installing" { break }
+        "Complete" { break }
+        eof { break }
+        timeout { send "\r"; incr count }
+    }
+}
+
+# Wait for installation to complete
+expect eof
